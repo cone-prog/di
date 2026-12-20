@@ -1,0 +1,25 @@
+using TagsCloudVisualization.Filters;
+using TagsCloudVisualization.Models;
+using TagsCloudVisualization.Modifiers;
+
+namespace TagsCloudVisualization;
+
+public class WordPreparer(TextMeasurer textMeasurer, IEnumerable<IFilter> filters, IEnumerable<IWordModifier> wordModifiers)
+{
+    public IEnumerable<MeasuredWord> Prepare(IEnumerable<string> words, TagsCloudOptions options)
+    {
+        foreach (var modifier in wordModifiers)
+            words = words.Select(modifier.Apply);
+
+        foreach (var filter in filters)
+            words = filter.Apply(words, options);
+
+        foreach (var group in words.GroupBy(word => word))
+        {
+            var (size, fontSize) = textMeasurer.GetSize(
+                options.FontName, group.Key, group.Count());
+
+            yield return new MeasuredWord(group.Key, size, fontSize);
+        }
+    }
+}

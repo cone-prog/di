@@ -1,41 +1,40 @@
 using System.Drawing;
+using TagsCloudVisualization.Models;
 using TagsCloudVisualization.PointGenerators;
 
 namespace TagsCloudVisualization;
 
-public class TagsCloudLayouter(IPointGenerator pointGenerator, TextMeasurer textMeasurer)
+public class TagsCloudLayouter
 {
-    public IEnumerable<PlacedWord> PutTags(Font font, IEnumerable<string> words, Size imageSize)
+    public IEnumerable<PlacedWord> PutTags(
+        IEnumerable<MeasuredWord> words,
+        IEnumerable<Point> points,
+        Size imageSize)
     {
-        var tagsWithCount = words.GroupBy(word => word);
-        var center = new Point(imageSize.Width / 2, imageSize.Height / 2);
-        var bounders = new List<Rectangle>();
-        var result = new List<PlacedWord>();
+        var imageBounds = new Rectangle(Point.Empty, imageSize);
+        var placedWords = new List<PlacedWord>();
 
-        foreach (var group in tagsWithCount)
+        foreach (var word in words.OrderByDescending(w => w.FontSize))
         {
-            var word = group.Key;
-            var count = group.Count();
-            var (size, fontSize) = textMeasurer.GetSize(font, word, count);
-            Rectangle bounder = new();
-            foreach (var point in pointGenerator.Generate(center))
+            foreach (var point in points)
             {
-                bounder = new Rectangle(
-                    point.X - size.Width / 2,
-                    point.Y - size.Height / 2,
-                    size.Width,
-                    size.Height);
+                var bounder = new Rectangle(
+                    point.X - word.Size.Width / 2,
+                    point.Y - word.Size.Height / 2,
+                    word.Size.Width,
+                    word.Size.Height);
 
-                if (bounders.Any(r => r.IntersectsWith(bounder)))
+                if (!imageBounds.Contains(bounder))
                     continue;
 
+                if (placedWords.Any(w => w.Bounder.IntersectsWith(bounder)))
+                    continue;
+
+                placedWords.Add(new PlacedWord(word.Value, bounder, word.FontSize));
                 break;
             }
-
-            bounders.Add(bounder);
-            result.Add(new PlacedWord(word, bounder, fontSize));
         }
 
-        return result;
+        return placedWords;
     }
 }

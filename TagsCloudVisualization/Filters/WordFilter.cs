@@ -1,11 +1,12 @@
+using TagsCloudVisualization.Models;
+
 namespace TagsCloudVisualization.Filters;
 
 public class WordFilter : IFilter
 {
-    private readonly HashSet<string> boringWords = new() { "Дэдлайн" };
-
-    public IEnumerable<string> Filter(IEnumerable<string> words)
+    public IEnumerable<string> Apply(IEnumerable<string> words, TagsCloudOptions options)
     {
-        throw new NotImplementedException();
+        var excludedWords = options.BoringWords.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return words.Where(word => !excludedWords.Contains(word));
     }
 }

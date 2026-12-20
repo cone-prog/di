@@ -4,18 +4,20 @@ namespace TagsCloudVisualization;
 
 public class TextMeasurer
 {
-    private const float Scale = 1.05f;
-
-    public (Size Size, float FontSize) GetSize(Font font, string word, int count)
+    private const float BaseFontSize = 24;
+    public (Size Size, float FontSize) GetSize(string fontName, string word, int count)
     {
-        var fontSize = font.Size * (float)Math.Pow(Scale, count - 1);
+        var scale = (float)Math.Sqrt(count);
+        var fontSize = BaseFontSize * scale;
+
         using var bitmap = new Bitmap(1, 1);
         using var graphics = Graphics.FromImage(bitmap);
-        using var newFont = new Font(font.Name, fontSize);
+        using var font = new Font(fontName, fontSize, GraphicsUnit.Pixel);
 
-        var size = graphics.MeasureString(word, font);
-        var width = (int)(size.Width * (count - 1) * Scale);
-        var height = (int)(size.Height * (count - 1) * Scale);
+        var measuredSize = graphics.MeasureString(word, font);
+
+        var width = (int)Math.Ceiling(measuredSize.Width);
+        var height = (int)Math.Ceiling(measuredSize.Height);
 
         return (new Size(width, height), fontSize);
     }
