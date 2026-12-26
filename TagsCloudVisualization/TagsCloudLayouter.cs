@@ -1,6 +1,5 @@
 using System.Drawing;
 using TagsCloudVisualization.Models;
-using TagsCloudVisualization.PointGenerators;
 
 namespace TagsCloudVisualization;
 

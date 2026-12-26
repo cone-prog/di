@@ -2,7 +2,7 @@ using System.Drawing;
 using TagsCloudVisualization.Colorizers;
 using TagsCloudVisualization.Models;
 
-namespace TagsCloudVisualization.Renderers;
+namespace TagsCloudVisualization;
 
 public class CloudRenderer(ColorizerFactory colorizerFactory)
 {

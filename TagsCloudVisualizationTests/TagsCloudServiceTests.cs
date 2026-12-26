@@ -48,7 +48,7 @@ public class TagsCloudServiceTests
 
         var result = sut.CreateTagCloud(options);
 
-        Assert.That(result.Success, Is.False);
+        Assert.That(result.Image, Is.Null);
         Assert.That(result.Errors, Is.Not.Empty);
         Assert.That(File.Exists(options.OutputPath), Is.False);
     }
@@ -65,7 +65,7 @@ public class TagsCloudServiceTests
 
         var result = sut.CreateTagCloud(options);
 
-        Assert.That(result.Success, Is.False);
+        Assert.That(result.Image, Is.Null);
         Assert.That(result.Errors,
             Does.Contain("Неподдерживаемый формат изображения."));
         Assert.That(directory.GetFiles("cloud.*"), Is.Empty);
@@ -83,13 +83,13 @@ public class TagsCloudServiceTests
         };
 
         var result = sut.CreateTagCloud(options);
-
-        Assert.That(result.Success, Is.True);
+        using var image = result.Image;
+        
+        Assert.That(image, Is.Not.Null);
         Assert.That(result.Errors, Is.Null);
-        Assert.That(File.Exists(options.OutputPath), Is.True);
 
-        using var image = new Bitmap(options.OutputPath);
-
-        Assert.That(image.Size, Is.EqualTo(options.ImageSize));
+        sut.Save(image, options);
+        using var saved = new Bitmap(options.OutputPath);
+        Assert.That(saved.Size, Is.EqualTo(options.ImageSize));
     }
 }

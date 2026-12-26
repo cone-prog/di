@@ -1,6 +1,5 @@
 using System.Drawing;
 using NUnit.Framework;
-using TagsCloudVisualization;
 using TagsCloudVisualization.Colorizers.Implementations;
 using TagsCloudVisualization.Models;
 

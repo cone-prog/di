@@ -2,7 +2,6 @@ using System.Drawing;
 using TagsCloudVisualization.FileReaders;
 using TagsCloudVisualization.Models;
 using TagsCloudVisualization.PointGenerators;
-using TagsCloudVisualization.Renderers;
 using TagsCloudVisualization.Savers;
 
 namespace TagsCloudVisualization;
@@ -16,13 +15,16 @@ public class TagsCloudService(
     ImageSaverFactory imageSaverFactory,
     TagsCloudOptionsValidator validator)
 {
-    public (bool Success, List<string>? Errors) CreateTagCloud(TagsCloudOptions options)
+    public (Bitmap? Image, List<string>? Errors) CreateTagCloud(TagsCloudOptions options)
     {
         var validationResults = validator.Validate(options);
         if (validationResults.Any())
-            return (false, validationResults);
+            return (null, validationResults);
 
         var reader = fileReaderFactory.Create(Path.GetExtension(options.InputPath));
+        if (reader is null)
+            return (null, ["Неподдерживаемый формат исходного файла"]);
+        
         var words = reader.ReadFromFile(options.InputPath);
         var measuredWords = wordPreparer.Prepare(words, options);
         
@@ -34,14 +36,19 @@ public class TagsCloudService(
 
         var points = generator.Generate(center);
 
-        var placedWords = layouter.PutTags(measuredWords, points, options.ImageSize);
-
-        using var image = new Bitmap(options.ImageSize.Width, options.ImageSize.Height);
+        var placedWords = layouter.PutTags(measuredWords, points, options.ImageSize).ToList();
+        if (placedWords.Count == 0)
+            return (null, ["Не поместилось ни одного слова. Скорректируйте размер изображения"]);
+        
+        var image = new Bitmap(options.ImageSize.Width, options.ImageSize.Height);
         renderer.Draw(image, placedWords, options);
-
+        
+        return (image, null);
+    }
+    
+    public void Save(Bitmap image, TagsCloudOptions options)
+    {
         var saver = imageSaverFactory.Create(options.ImageFormat);
         saver.Save(image, options.OutputPath);
-
-        return (true, null);
     }
 }

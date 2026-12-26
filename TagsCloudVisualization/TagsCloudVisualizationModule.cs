@@ -7,7 +7,6 @@ using TagsCloudVisualization.Filters;
 using TagsCloudVisualization.Modifiers;
 using TagsCloudVisualization.PointGenerators;
 using TagsCloudVisualization.PointGenerators.Implementations;
-using TagsCloudVisualization.Renderers;
 using TagsCloudVisualization.Savers;
 using TagsCloudVisualization.Savers.Implementations;
 
@@ -15,6 +14,8 @@ namespace TagsCloudVisualization;
 
 public class TagsCloudVisualizationModule : Module
 {
+    private const string TxtExtension = ".txt";
+    
     protected override void Load(ContainerBuilder builder)
     {
         #region Factories
@@ -68,7 +69,7 @@ public class TagsCloudVisualizationModule : Module
         builder.RegisterType<TagsCloudOptionsValidator>();
 
         builder.RegisterType<TxtFileReader>()
-            .Keyed<IFileReader>(".txt");
+            .Keyed<IFileReader>(TxtExtension);
 
         builder.RegisterType<LowerCaseModifier>().As<IWordModifier>().InstancePerLifetimeScope();
         builder.RegisterType<WordFilter>().As<IFilter>().InstancePerLifetimeScope();

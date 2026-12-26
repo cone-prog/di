@@ -8,11 +8,9 @@ public class WordPreparer(TextMeasurer textMeasurer, IEnumerable<IFilter> filter
 {
     public IEnumerable<MeasuredWord> Prepare(IEnumerable<string> words, TagsCloudOptions options)
     {
-        foreach (var modifier in wordModifiers)
-            words = words.Select(modifier.Apply);
+        words = wordModifiers.Aggregate(words, (current, modifier) => current.Select(modifier.Apply));
 
-        foreach (var filter in filters)
-            words = filter.Apply(words, options);
+        words = filters.Aggregate(words, (current, filter) => filter.Apply(current, options));
 
         foreach (var group in words.GroupBy(word => word))
         {

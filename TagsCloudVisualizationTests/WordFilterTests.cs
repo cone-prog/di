@@ -1,5 +1,4 @@
 using NUnit.Framework;
-using TagsCloudVisualization;
 using TagsCloudVisualization.Filters;
 using TagsCloudVisualization.Models;
 
